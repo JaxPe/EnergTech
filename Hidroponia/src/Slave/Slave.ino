@@ -126,6 +126,9 @@ float _temperature = -99.0;
 
 float _tempAdj = DEFAULT_TEMP_ADJ;
 
+unsigned long _lastTempPrint = 0;
+const unsigned long TEMP_PRINT_INTERVAL = 10000;
+
 // Resultado de medições
 uint16_t _clogStatus = STATUS_UNINIT;
 uint16_t _flowStatus = STATUS_UNINIT;
@@ -231,6 +234,28 @@ void loop()
   runFlowStateMachine();
   runPurgeStateMachine();
   sampleTemperatureContinuous();
+  printTemperaturePerInterval();
+}
+
+void printTemperaturePerInterval()
+{
+  unsigned long now = millis();
+
+  if (now - _lastTempPrint >= TEMP_PRINT_INTERVAL)
+  {
+    _lastTempPrint = now;
+
+    if (_temperature <= -98.0)
+    {
+      Serial.println("Temperatura: ERRO no sensor");
+    }
+    else
+    {
+      Serial.print("Temperatura: ");
+      Serial.print(_temperature, 2);
+      Serial.println(" C");
+    }
+  }
 }
 
 /**
@@ -604,6 +629,8 @@ void runPurgeStateMachine()
         {
           _purgeSwitchTime[i] = elapsed;
           _purgePinDone[i] = true;
+          Serial.print(i);
+          Serial.println(" ativou");
         }
         else
         {
@@ -615,6 +642,7 @@ void runPurgeStateMachine()
     if (allDone || elapsed >= _purgeTimeMax)
     {
       _purgeState = PURGE_DONE;
+      Serial.println("tempo limite");
     }
 
     break;
