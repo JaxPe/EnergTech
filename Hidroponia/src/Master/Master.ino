@@ -83,9 +83,9 @@ void decifrarStatus(const char *nome, uint16_t status, bool ehEntupimento)
     DEBUG_SERIAL.print("=");
 
     if (ehEntupimento)
-      DEBUG_SERIAL.print(bitAtivo ? "OK" : "ENTUPIDA");
+      DEBUG_SERIAL.print(bitAtivo ? "OK" : "ERRO");
     else
-      DEBUG_SERIAL.print(bitAtivo ? "PROBLEMA" : "OK");
+      DEBUG_SERIAL.print(bitAtivo ? "ERRO" : "OK");
 
     if (i < 8)
       DEBUG_SERIAL.print(", ");
